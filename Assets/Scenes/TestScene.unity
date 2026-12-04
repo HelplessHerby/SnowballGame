@@ -276,8 +276,9 @@ MonoBehaviour:
   jumpHeight: 5
   ground:
     serializedVersion: 2
-    m_Bits: 40
+    m_Bits: 8
   groundCheckDist: 1.1
+  isGrounded: 0
   crouchSpeed: 2.5
   crouchHeight: 1
   standHeight: 2

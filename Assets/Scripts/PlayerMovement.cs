@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     public float jumpHeight = 5f;
     public LayerMask ground;
     public float groundCheckDist = 1.1f;
-    private bool isGrounded;
+    public bool isGrounded;
     [Header("Crouching")]
     public float crouchSpeed = 2.5f;
     public float crouchHeight = 1f;
@@ -60,12 +60,6 @@ public class PlayerMovement : MonoBehaviour
             playerCollider.height,
             targetHeight,
             crouchTransitionSpeed * Time.deltaTime
-        );
-
-        playerCollider.center = new Vector3(
-            playerCollider.center.x,
-            playerCollider.height / 2f,
-            playerCollider.center.z
         );
         float targetFOV = isSprinting ? 100 : 85;
         Camera playerCamera = cam.GetComponent<Camera>();
