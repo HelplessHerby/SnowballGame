@@ -77,8 +77,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateJump()
     {
-        Debug.Log($"Grounded: {IsGrounded}");
-        
         if (_jumpQueued && _isGrounded)
         {
             var jumpVelocity = Mathf.Sqrt(2f * Mathf.Abs(Physics.gravity.y) * jumpHeight);
@@ -101,8 +99,6 @@ public class PlayerMovement : MonoBehaviour
     //collider changes to small ball, but doesnt change player model size (maybe not even an issue since model will be changing later).
     private void UpdateCrouch()
     {
-        Debug.Log($"Grounded: {IsCrouching}");
-        
         var targetHeight = input.CrouchHeld ? crouchHeight : _standingHeight;
         var heightDifference = _standingHeight - targetHeight;
 
