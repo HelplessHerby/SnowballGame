@@ -5,6 +5,8 @@ public class Snowball : MonoBehaviour
     [SerializeField] private float radius;
     [SerializeField] private float lifetime;
     [SerializeField] private LayerMask hitMask;
+    
+    public float Radius => radius;
 
     private Vector3 _origin;
     private Vector3 _velocity;
