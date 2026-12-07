@@ -1,16 +1,20 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class PlayerCamera : MonoBehaviour
 {
     [SerializeField] private InputReader input;
     [SerializeField] private Transform cameraHolder;
-    
-    [SerializeField] private float mouseSensitivity;
-    [SerializeField] private float maxLookAngle;
+
+    [SerializeField] private float mouseSensitivity = 0.15f;
+    [SerializeField] private float maxLookAngle = 85f;
 
     private Rigidbody _rb;
     private float _yaw;
     private float _pitch;
+
+    public float Yaw => _yaw;
+    public Quaternion YawRotation => Quaternion.Euler(0f, _yaw, 0f);
 
     private void Awake()
     {
@@ -30,22 +34,21 @@ public class PlayerCamera : MonoBehaviour
         Cursor.visible = true;
     }
 
-    private void Update()
-        => UpdateLook();
-
-    private void FixedUpdate()
-        => _rb.MoveRotation(Quaternion.Euler(0f, _yaw, 0f));
-
-    private void UpdateLook()
+    private void LateUpdate()
     {
         var look = input.Look * mouseSensitivity;
 
         _yaw += look.x;
-        _pitch -= look.y;
-        _pitch = Mathf.Clamp(_pitch, -maxLookAngle, maxLookAngle);
+        _pitch = Mathf.Clamp(_pitch - look.y, -maxLookAngle, maxLookAngle);
 
-        cameraHolder.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        cameraHolder.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
     }
-    
+
+    private void FixedUpdate()
+    {
+        _rb.angularVelocity = Vector3.zero;
+        _rb.MoveRotation(YawRotation);
+    }
+
     //camera vfx like shake, maybe snow png overlay when hit, toggle camera change here for ragdoll/emote
 }

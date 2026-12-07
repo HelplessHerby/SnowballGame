@@ -265,7 +265,7 @@
                 {
                     "name": "",
                     "id": "db67b8b7-51cd-4289-84e7-a413d2c55227",
-                    "path": "<Mouse>/rightButton",
+                    "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
