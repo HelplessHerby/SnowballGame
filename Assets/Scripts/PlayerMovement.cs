@@ -1,110 +1,112 @@
-using UnityEngine;
-using UnityEngine.InputSystem;
 
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
 public class PlayerMovement : MonoBehaviour
 {
-    private Vector2 moveValue, lookInput;
-    [Header("Camera")]
-    public GameObject cam;
-    public float mouseSens = 0.15f;
-    public float xRotation;
+    [SerializeField] private InputReader input;
+
     [Header("Movement")]
-    public bool isSprinting;
-    public float moveSpeed, sprintSpeed;
-    public Rigidbody rb;
-    public float jumpHeight = 5f;
-    public LayerMask ground;
-    public float groundCheckDist = 1.1f;
-    public bool isGrounded;
+    [SerializeField] private float moveSpeed;
+    [SerializeField] private float acceleration;
+    [SerializeField] private float deceleration;
+
+    [Header("Jumping")]
+    [SerializeField] private float jumpHeight;
+    [SerializeField] private LayerMask groundMask;
+    [SerializeField] private float groundCheckDistance;
+
     [Header("Crouching")]
-    public float crouchSpeed = 2.5f;
-    public float crouchHeight = 1f;
-    public float standHeight = 2f;
-    public float crouchTransitionSpeed = 8f;
-    public CapsuleCollider playerCollider;
+    [SerializeField] private float crouchHeight;
+    [SerializeField] private float crouchTransitionSpeed;
 
-    public bool isCrouching;
-    public void moveInput(InputAction.CallbackContext ctx)
+    private Rigidbody _rb;
+    [SerializeField] private CapsuleCollider _collider;
+
+    private Vector3 _horizontalVelocity;
+    private float _standingHeight;
+    private Vector3 _standingCenter;
+    private bool _isGrounded;
+    private bool _jumpQueued;
+
+    public bool IsGrounded => _isGrounded;
+    public bool IsCrouching => input.CrouchHeld;
+    
+    private void Awake()
     {
-        moveValue = ctx.ReadValue<Vector2>();
+        _rb = GetComponent<Rigidbody>();
+        _collider = GetComponent<CapsuleCollider>();
+
+        _standingHeight = _collider.height;
+        _standingCenter = _collider.center;
     }
-    public void mouseInput(InputAction.CallbackContext ctx)
-    {
-        lookInput = ctx.ReadValue<Vector2>();
-    }
-    public void jumpInput(InputAction.CallbackContext ctx)
-    {
-        if (ctx.performed && isGrounded)
-        {
-            rb.AddForce(Vector3.up * jumpHeight, ForceMode.Impulse);
-        }
-    }
-    public void Sprint(InputAction.CallbackContext ctx)
-    {
-        isSprinting = ctx.ReadValueAsButton();
-    }
-    public void crouchInput(InputAction.CallbackContext ctx)
-    {
-        isCrouching = ctx.ReadValueAsButton();
-    }
-    private void Start()
-    {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-    }
+
+    private void OnEnable()
+        => input.JumpPressed += OnJumpPressed;
+
+    private void OnDisable()
+        => input.JumpPressed -= OnJumpPressed;
+    
     private void Update()
-    {
-        float targetHeight = isCrouching ? crouchHeight : standHeight;
+        => UpdateCrouch();
 
-        playerCollider.height = Mathf.Lerp(
-            playerCollider.height,
-            targetHeight,
-            crouchTransitionSpeed * Time.deltaTime
-        );
-        float targetFOV = isSprinting ? 100 : 85;
-        Camera playerCamera = cam.GetComponent<Camera>();
-        playerCamera.fieldOfView = Mathf.Lerp(
-            playerCamera.fieldOfView,
-            targetFOV,
-            5 * Time.deltaTime
-        );
-        Vector3 targetCameraPosition = new Vector3(
-                cam.transform.localPosition.x,
-                isCrouching ? 0.6f : 1f,
-                cam.transform.localPosition.z
-        );
-
-        cam.transform.localPosition = Vector3.Lerp(
-            cam.transform.localPosition,
-            targetCameraPosition,
-            crouchTransitionSpeed * Time.deltaTime
-        );
-        isGrounded = Physics.Raycast(transform.position,Vector3.down, groundCheckDist, ground);
-        float mouseX = lookInput.x * mouseSens;
-        float mouseY = lookInput.y * mouseSens;
-
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
-
-        cam.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-
-        transform.Rotate(Vector3.up * mouseX);
-    }
     private void FixedUpdate()
     {
-        float currentSpeed;
+        UpdateGrounded();
+        UpdateMovement();
+        UpdateJump();
+    }
 
-        if (isCrouching)
-            currentSpeed = crouchSpeed;
-        else if (isSprinting)
-            currentSpeed = sprintSpeed;
-        else
-            currentSpeed = moveSpeed;
-        float horizontal = moveValue.x;
-        float vertical = moveValue.y;
-        Vector3 Movement = this.transform.right * horizontal + this.transform.forward * vertical;
-        Movement = Movement.normalized * currentSpeed;
+    private void OnJumpPressed()
+    {
+        _jumpQueued = true;
+    }
 
-        rb.linearVelocity = new Vector3(Movement.x, rb.linearVelocity.y, Movement.z);
+    private void UpdateMovement()
+    {
+        var move = input.Move;
+        var wishDirection = transform.right * move.x + transform.forward * move.y;
+        wishDirection = Vector3.ClampMagnitude(wishDirection, 1f);
+
+        var targetVelocity = wishDirection * moveSpeed;
+        var rate = wishDirection.sqrMagnitude > 0.01f ? acceleration : deceleration;
+
+        _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, targetVelocity, rate * Time.fixedDeltaTime);
+        _rb.linearVelocity = new Vector3(_horizontalVelocity.x, _rb.linearVelocity.y, _horizontalVelocity.z);
+    }
+
+    private void UpdateJump()
+    {
+        Debug.Log($"Grounded: {IsGrounded}");
+        
+        if (_jumpQueued && _isGrounded)
+        {
+            var jumpVelocity = Mathf.Sqrt(2f * Mathf.Abs(Physics.gravity.y) * jumpHeight);
+            _rb.linearVelocity = new Vector3(_rb.linearVelocity.x, jumpVelocity, _rb.linearVelocity.z);
+        }
+
+        _jumpQueued = false;
+    }
+
+    private void UpdateGrounded()
+    {
+        var bounds = _collider.bounds;
+        var origin = bounds.center;
+
+        _isGrounded = Physics.Raycast(origin, Vector3.down, bounds.extents.y + groundCheckDistance, groundMask);
+    }
+
+    //TODO:
+    //fix crouching. just doesnt work and im too retarded to do anything about it yet.
+    //collider changes to small ball, but doesnt change player model size (maybe not even an issue since model will be changing later).
+    private void UpdateCrouch()
+    {
+        Debug.Log($"Grounded: {IsCrouching}");
+        
+        var targetHeight = input.CrouchHeld ? crouchHeight : _standingHeight;
+        var heightDifference = _standingHeight - targetHeight;
+
+        _collider.height = Mathf.Lerp(_collider.height, targetHeight, crouchTransitionSpeed * Time.deltaTime);
+        _collider.center = _standingCenter - Vector3.up * (heightDifference * 0.5f);
     }
 }
