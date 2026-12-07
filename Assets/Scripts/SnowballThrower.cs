@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SnowballThrower : MonoBehaviour
 {
@@ -16,7 +17,8 @@ public class SnowballThrower : MonoBehaviour
     [SerializeField] private float cooldown;
     [SerializeField, Range(0f, 1f)] private float inheritVelocity;
     [SerializeField, Range(0f, 1f)] private float minCharge;
-
+    [SerializeField] private Slider chargeSlider;
+    [SerializeField] private GameObject sliderHolder;
     private float _chargeStart;
     private bool _charging;
     private float _nextThrowTime;
@@ -42,7 +44,18 @@ public class SnowballThrower : MonoBehaviour
         _charging = true;
         _chargeStart = Time.time;
     }
-
+    private void Update()
+    {
+        if(ChargeNormalized > 0)
+        {
+            sliderHolder.SetActive(true);
+            chargeSlider.value = ChargeNormalized;
+        }
+        else
+        {
+            sliderHolder.SetActive (false);
+        }
+    }
     private void OnAttackReleased()
     {
         if (!_charging) return;
@@ -54,7 +67,6 @@ public class SnowballThrower : MonoBehaviour
             return; //throw was too weak
 
         _nextThrowTime = Time.time + cooldown;
-        
         var power = Mathf.Clamp01((charge * charge + charge * 2f) / 3f);
         var speed = Mathf.Lerp(minSpeed, maxSpeed, power);
         var direction = Quaternion.AngleAxis(-loftAngle, cameraHolder.right) * cameraHolder.forward;
