@@ -1,64 +1,27 @@
+
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class Snowball : MonoBehaviour
 {
-    [SerializeField] private float radius;
-    [SerializeField] private float lifetime;
-    [SerializeField] private LayerMask hitMask;
-    
-    public float Radius => radius;
+    [SerializeField] private float lifetime = 5f;
 
-    private Vector3 _origin;
-    private Vector3 _velocity;
-    private float _startTime;
-    private Vector3 _lastPos;
-    private bool _active;
+    private Rigidbody rb;
 
-    public void Launch(Vector3 origin, Vector3 velocity, float startTime)
+    private void Awake()
     {
-        _origin = origin;
-        _velocity = velocity;
-        _startTime = startTime;
-        _lastPos = _origin;
-        transform.position = origin;
-        _active = true;
+        rb = GetComponent<Rigidbody>();
     }
 
-    private void Update()
+    public void Throw(Vector3 direction, float speed, Vector3 inheritedVelocity)
     {
-        if (!_active) 
-            return;
-        
-        var t = Time.time - _startTime;
-        if (t > lifetime)
-        {
-            Destroy(gameObject);
-            return;
-        }
+        rb.linearVelocity = direction.normalized * speed + inheritedVelocity;
 
-        var newPos = _origin + _velocity * t + .5f * t * t * Physics.gravity;
-        var delta = newPos - _lastPos;
-        var dst = delta.magnitude;
-
-        if (dst > .0001f && Physics.SphereCast(_lastPos, radius, delta / dst, out var hit, dst, hitMask,
-                QueryTriggerInteraction.Ignore))
-        {
-            OnHit(hit);
-            return;
-        }
-        
-        transform.position = newPos;
-        _lastPos = newPos;
+        Destroy(gameObject, lifetime);
     }
 
-    private void OnHit(RaycastHit hit)
+    private void OnCollisionEnter(Collision collision)
     {
-        _active = false;
-        transform.position = hit.point;
-        
-        //TODO:
-        //if hits a player then do shit (server decides ts)
-        
         Destroy(gameObject);
     }
 }

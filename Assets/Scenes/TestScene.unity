@@ -631,7 +631,7 @@ Transform:
   m_GameObject: {fileID: 477238734}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.5, y: -0.46, z: 1.514}
+  m_LocalPosition: {x: 0.34, y: 0, z: 2.03}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -856,6 +856,7 @@ Transform:
   - {fileID: 1414442415}
   - {fileID: 1713229801}
   - {fileID: 2283034470278005217}
+  - {fileID: 543450652165248784}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &664127152
@@ -907,24 +908,12 @@ MonoBehaviour:
   input: {fileID: 664127152}
   cameraHolder: {fileID: 1414442415}
   throwPoint: {fileID: 477238735}
-  snowballPref: {fileID: 359702051197259028, guid: 86f484cdf16c733418b88cd5d40f6701, type: 3}
+  snowballPrefab: {fileID: 359702051197259028, guid: 86f484cdf16c733418b88cd5d40f6701, type: 3}
   playerBody: {fileID: 664127150}
-  minSpeed: 8
-  maxSpeed: 22
-  maxChargeTime: 1
-  loftAngle: 8
+  ballInHand: {fileID: 919132148449136042}
+  throwSpeed: 30
   cooldown: 0.4
   inheritVelocity: 0
-  minCharge: 0.1
-  chargeSlider: {fileID: 679429276}
-  sliderHolder: {fileID: 679429274}
-  lr: {fileID: 1713229800}
-  landingMarker: {fileID: 2283034470278005217}
-  previewStep: 0.05
-  maxPreviewTime: 5
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!1 &679429274
 GameObject:
   m_ObjectHideFlags: 0
@@ -2038,7 +2027,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!120 &1713229800
 LineRenderer:
   serializedVersion: 3
@@ -2065,7 +2054,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6b550026ee070d3449133522fc738ef5, type: 2}
+  - {fileID: 2100000, guid: 756e9d4a5cfe75f4f9b34f6332d5ad21, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2140,7 +2129,7 @@ LineRenderer:
     numCornerVertices: 0
     numCapVertices: 0
     alignment: 0
-    textureMode: 0
+    textureMode: 3
     textureScale: {x: 1, y: 1}
     shadowBias: 0.5
     generateLightingData: 0
@@ -2362,6 +2351,39 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5006616328230132755}
   m_Mesh: {fileID: -5495902117074765545, guid: 96457d4c5370b1346b0cfbfdf6e5f428, type: 3}
+--- !u!4 &543450652165248784
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148449136042}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: 0.57, y: 0.26, z: 0.88}
+  m_LocalScale: {x: 24.869999, y: 24.869999, z: 24.869999}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 664127151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &919132148449136042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 543450652165248784}
+  - component: {fileID: 3469287838230288565}
+  - component: {fileID: 1711813854504971391}
+  m_Layer: 0
+  m_Name: snowball
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
 --- !u!33 &1026659198078591244
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -2482,6 +2504,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5295610800657697180}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1711813854504971391
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148449136042}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: -6478536213147159724, guid: f33c0b9951c1a2c44b90d832b22f27dd, type: 3}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!4 &2046627518991971738
 Transform:
   m_ObjectHideFlags: 0
@@ -2573,7 +2644,7 @@ GameObject:
   - component: {fileID: 2844290398358747805}
   - component: {fileID: 8434795859524885234}
   - component: {fileID: 8434795859524885235}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.011
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2690,7 +2761,7 @@ GameObject:
   - component: {fileID: 4210525914181058357}
   - component: {fileID: 2889641006591338436}
   - component: {fileID: 8445152716737495815}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.005
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2928,13 +2999,21 @@ GameObject:
   - component: {fileID: 5479332639622523528}
   - component: {fileID: 6581475723894728026}
   - component: {fileID: 8333595917216873272}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.009
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!33 &3469287838230288565
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148449136042}
+  m_Mesh: {fileID: 289301614986012343, guid: f33c0b9951c1a2c44b90d832b22f27dd, type: 3}
 --- !u!33 &3552715140630598284
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -2955,7 +3034,7 @@ GameObject:
   - component: {fileID: 6436474011737810078}
   - component: {fileID: 4505291580156293580}
   - component: {fileID: 6436474011737810079}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.007
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2982,7 +3061,7 @@ GameObject:
   - component: {fileID: 7185345769286424055}
   - component: {fileID: 2688392051411635302}
   - component: {fileID: 8528958027775719387}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3001,7 +3080,7 @@ GameObject:
   - component: {fileID: 3857116454873747829}
   - component: {fileID: 1399300476720884152}
   - component: {fileID: 3994749215480565012}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.006
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3159,7 +3238,7 @@ GameObject:
   - component: {fileID: 7435786797448266151}
   - component: {fileID: 4062910793926248890}
   - component: {fileID: 7435786797448266152}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3186,7 +3265,7 @@ GameObject:
   - component: {fileID: 7046222991905656109}
   - component: {fileID: 2112560065041314691}
   - component: {fileID: 7046222991905656110}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.012
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3334,7 +3413,7 @@ GameObject:
   - component: {fileID: 356135071743009895}
   - component: {fileID: 8212088649476520120}
   - component: {fileID: 9010699435353674490}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3391,7 +3470,7 @@ GameObject:
   - component: {fileID: 5945455288578771400}
   - component: {fileID: 4615286291964441173}
   - component: {fileID: 6746274085992211440}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.008
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3418,7 +3497,7 @@ GameObject:
   - component: {fileID: 6849032844975568646}
   - component: {fileID: 7945846213505219375}
   - component: {fileID: 7945846213505219376}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.013
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3715,7 +3794,7 @@ GameObject:
   - component: {fileID: 1026659198078591244}
   - component: {fileID: 4040245351753971989}
   - component: {fileID: 7842598932534290068}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cube.010
   m_TagString: Untagged
   m_Icon: {fileID: 0}
